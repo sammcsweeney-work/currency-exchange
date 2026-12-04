@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AUD, GBP and EUR rates</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Spectral:wght@600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0d0e18);--ink:light-dark(#14110f,#ecebf3);--mute:light-dark(#5d6170,#9a9db0);--line:light-dark(#e3e5ec,#262838);--soft:light-dark(#f4f5f9,#161827);--gbp:light-dark(#1d2bd8,#7d87ff);--eur:light-dark(#d9620b,#ff9a4d);--x:light-dark(#4a4f60,#b9bccb);--good:light-dark(#0f7a43,#4fd18d);--bad:light-dark(#b3261e,#ff7d73)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(20px,4vw,48px) max(5vw,16px);max-width:1240px;margin:0 auto}
+h1,h2{font-family:Spectral,Georgia,serif;font-weight:600;line-height:1.08;margin:0;text-wrap:balance}
+h1{font-size:clamp(28px,4.2vw,44px)}h2{font-size:clamp(20px,2.4vw,26px)}
+.note{color:var(--mute);font-size:14px}
+.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+.bar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin:14px 0 6px}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button{font:inherit;font-size:15px;min-height:40px;min-width:48px;padding:6px 12px;border-radius:8px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button:focus-visible{outline:3px solid var(--gbp);outline-offset:2px}
+.status{font-size:14px;color:var(--mute)}
+.status.err{color:var(--bad)}
+.hero{position:relative;height:clamp(260px,38vw,380px);margin-top:10px}
+.fig>svg,.hero>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.legend{display:flex;flex-wrap:wrap;gap:6px 20px;font-size:14px;margin-top:8px}
+.legend span::before{content:"";display:inline-block;width:14px;height:3px;border-radius:2px;background:var(--c);vertical-align:middle;margin-right:6px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:24px;margin-top:16px}
+.card{border-top:3px solid var(--c);padding-top:12px}
+.card h3{margin:0;font:600 17px/1.3 Inter,sans-serif}
+.big{font:600 clamp(28px,4vw,36px)/1.1 Spectral,serif;margin:4px 0 0}
+.chg{font-size:14px;font-weight:600}
+.meter{position:relative;height:10px;border-radius:5px;background:linear-gradient(90deg,color-mix(in srgb,var(--bad) 30%,transparent),var(--soft) 50%,color-mix(in srgb,var(--good) 30%,transparent));margin:12px 0 4px}
+.meter i{position:absolute;top:-4px;width:4px;height:18px;border-radius:2px;background:var(--ink);transform:translateX(-2px)}
+.ends{display:flex;justify-content:space-between;font-size:13px;color:var(--mute)}
+.fig{position:relative;height:190px;margin-top:10px}
+.tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--bg);font-size:13px;padding:4px 8px;border-radius:6px;white-space:nowrap;transform:translate(-50%,-125%);opacity:0;z-index:2}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="band">
+  <h1 id="headline">AUD against the pound and the euro</h1>
+  <p class="note" id="sub">Daily European Central Bank reference rates via the free Frankfurter API. Higher is better when you're spending AUD.</p>
+  <div class="bar">
+    <div class="seg" id="periods" role="group" aria-label="Period"></div>
+    <span class="status" id="status">Loading rates…</span>
+  </div>
+  <div class="hero" id="hero"><svg></svg><div class="tip"></div></div>
+  <div class="legend"><span style="--c:var(--gbp)">AUD → GBP</span><span style="--c:var(--eur)">AUD → EUR</span><span class="note">Both indexed to 100 at the start of the period, so you can compare their moves directly.</span></div>
+</header>
+
+<style>
+.ol{display:grid;gap:22px;margin-top:16px}
+.olrow{border-top:3px solid var(--c);padding-top:12px;display:grid;gap:14px}
+.olrow h3{margin:0;font:600 17px/1.3 Inter,sans-serif}
+.hz{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:18px}
+.hzlab{font-size:13px;color:var(--mute);margin-bottom:6px}
+.scale{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:3px}
+.scale span{font-size:12px;line-height:1.2;text-align:center;padding:8px 2px;border-radius:6px;background:var(--soft);color:var(--mute)}
+.scale span.on{background:var(--t);color:#fff;font-weight:600}
+.meta{font-size:13px;color:var(--mute);margin:6px 0 4px}
+.why{margin:0;font-size:15px}
+.key{font-size:13px;color:var(--mute);display:flex;flex-wrap:wrap;gap:4px 16px;margin-top:8px}
+.src{font-size:13px;color:var(--mute)}.src a{color:inherit}
+</style>
+<section class="band" id="outlook">
+  <h2>Outlook: will A$1 buy more or less?</h2>
+  <p class="note">Rated from your side: "up" means your dollars buy more. Ratings are summed up from central bank signals and published bank forecasts as of <b id="olDate">4 Dec 2026</b>.<span id="olAge"></span> They're refreshed weekly, and currency forecasts are often wrong, so treat them as a guide, not a prediction. This isn't financial advice.</p>
+  <div class="key"><span>Researched ratings, by % move:</span><span>Up a lot: more than +5%</span><span>Up a bit: +1.5% to +5%</span><span>Neutral: within ±1.5%</span><span>Down a bit: −1.5% to −5%</span><span>Down a lot: worse than −5%</span></div>
+  <div class="ol" id="olList"></div>
+  <p class="src" id="olSrc"></p>
+</section>
+
+<section class="band">
+  <h2>Each rate against its own range</h2>
+  <p class="note">The shaded band is the range for the chosen period, the dashed line is the average, and the dot is the latest rate. The marker shows where the latest rate sits between the period's low and high.</p>
+  <div class="grid" id="cards"></div>
+  <p class="note" id="foot"></p>
+</section>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const PERIODS=[['1M',1],['3M',3],['6M',6],['1Y',12],['2Y',24],['5Y',60]];
+const APIS=['https://api.frankfurter.dev/v1','https://api.frankfurter.app'];
+// Fallback if the API can't be reached: OFX month-end mid-market rates.
+const OFFLINE=[["2025-12-31",.4966,.5675],["2026-01-31",.5015,.5776],["2026-02-28",.5196,.5967],["2026-03-31",.5258,.6063],["2026-04-30",.5270,.6059],["2026-05-31",.5327,.6154],["2026-06-30",.5267,.6099],["2026-07-31",.5205,.6099],["2026-08-31",.5242,.6124],["2026-09-30",.5310,.6188],["2026-10-31",.5252,.6230],["2026-11-30",.5123,.6132]];
+let months=12;try{months=+localStorage.getItem('fxMonths')||12}catch(e){}
+let data=[],cache={};
+const pd=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const fmtD=(s,o)=>pd(s).toLocaleDateString('en-GB',o||{day:'numeric',month:'short',year:'numeric'});
+
+$('periods').innerHTML=PERIODS.map(([l,m])=>`<button data-m="${m}" aria-pressed="${m===months}">${l}</button>`).join('');
+$('periods').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;months=+b.dataset.m;try{localStorage.setItem('fxMonths',months)}catch(e){}
+  for(const x of $('periods').children)x.setAttribute('aria-pressed',x===b);load()});
+
+async function get(path){let last;for(const base of APIS){try{const r=await fetch(base+path);if(r.ok)return await r.json();last=new Error('HTTP '+r.status)}catch(e){last=e}}throw last}
+
+async function load(){
+  const start=new Date();start.setMonth(start.getMonth()-months);
+  const key=months;
+  $('status').className='status';$('status').textContent='Loading rates…';
+  try{
+    if(!cache[key]){
+      const[ts,latest]=await Promise.all([get(`/${iso(start)}..?from=AUD&to=GBP,EUR`),get('/latest?from=AUD&to=GBP,EUR')]);
+      const rows=Object.entries(ts.rates||{}).map(([d,r])=>({d,g:+r.GBP,e:+r.EUR})).filter(r=>r.g>0&&r.e>0);
+      if(latest&&latest.rates&&!rows.some(r=>r.d===latest.date))rows.push({d:latest.date,g:+latest.rates.GBP,e:+latest.rates.EUR});
+      rows.sort((a,b)=>a.d<b.d?-1:1);
+      if(rows.length<2)throw new Error('No data');
+      cache[key]=rows;
+    }
+    data=cache[key];
+    $('status').textContent='Latest ECB rate: '+fmtD(data[data.length-1].d);
+    $('foot').textContent='Source: European Central Bank reference rates via frankfurter.dev, published around 16:00 CET each working day. Your bank or transfer provider will charge a margin on top.';
+  }catch(err){
+    data=OFFLINE.map(([d,g,e])=>({d,g,e}));
+    $('status').className='status err';
+    $('status').textContent='Couldn\'t reach the rates service, so this is showing saved month-end rates to Nov 2026.';
+    $('foot').textContent='Offline data: OFX month-end mid-market rates. Reload when you\'re online for live data.';
+  }
+  render();
+}
+
+function stats(vals){const mn=Math.min(...vals),mx=Math.max(...vals),avg=vals.reduce((a,b)=>a+b,0)/vals.length,now=vals[vals.length-1];return{mn,mx,avg,now,first:vals[0],pos:mx>mn?(now-mn)/(mx-mn):.5}}
+
+function render(){
+  const P=[
+    {id:'gbp',t:'AUD → GBP',u:'£ per A$1',c:'var(--gbp)',pts:data.map(r=>[r.d,r.g]),dec:4},
+    {id:'eur',t:'AUD → EUR',u:'€ per A$1',c:'var(--eur)',pts:data.map(r=>[r.d,r.e]),dec:4},
+    {id:'cross',t:'GBP → EUR',u:'€ per £1 (higher means euros are relatively cheaper to buy)',c:'var(--x)',pts:data.map(r=>[r.d,r.e/r.g]),dec:3}
+  ].map(p=>({...p,st:stats(p.pts.map(x=>x[1]))}));
+  const[g,e]=P,ch=p=>(p.st.now/p.st.first-1)*100;
+  const label=PERIODS.find(x=>x[1]===months)?.[0]||'';
+  $('headline').textContent=Math.abs(e.st.pos-g.st.pos)<.15?`AUD is in a similar spot against both over ${label}`:`Over ${label}, your dollar buys ${e.st.pos>g.st.pos?'euros':'pounds'} better than ${e.st.pos>g.st.pos?'pounds':'euros'} right now`;
+  $('cards').innerHTML=P.map(p=>{const c=ch(p);return `<article class="card" style="--c:${p.c}"><h3>${p.t}</h3><div class="big num">${p.st.now.toFixed(p.dec)}</div><div class="note">${p.u}</div><div class="chg" style="color:${c>=0?'var(--good)':'var(--bad)'}">${c>=0?'+':''}${c.toFixed(1)}% over ${label} · ${Math.round(p.st.pos*100)}% of the way up the range</div><div class="meter"><i style="left:${(p.st.pos*100).toFixed(1)}%"></i></div><div class="ends num"><span>Low ${p.st.mn.toFixed(p.dec)}</span><span>Avg ${p.st.avg.toFixed(p.dec)}</span><span>High ${p.st.mx.toFixed(p.dec)}</span></div><div class="fig" data-k="${p.id}"><svg></svg><div class="tip"></div></div></article>`}).join('');
+  for(const fig of document.querySelectorAll('.fig')){const p=P.find(q=>q.id===fig.dataset.k);const ro=new ResizeObserver(()=>drawPair(fig,p));ro.observe(fig)}
+  if(!window._heroRo){window._heroRo=new ResizeObserver(()=>drawHero());window._heroRo.observe($('hero'))}else drawHero();
+}
+
+function axisX(pts,X,H,W){const n=W<420?2:W<760?3:5,idx=[...new Set(Array.from({length:n},(_,i)=>Math.round(i*(pts.length-1)/(n-1))))];
+  const o=months<=3?{day:'numeric',month:'short'}:{month:'short',year:'2-digit'};
+  return idx.map((k,i)=>`<text x="${X(pts[k][0])}" y="${H-4}" font-size="12" fill="var(--mute)" text-anchor="${i===0?'start':i===idx.length-1?'end':'middle'}">${fmtD(pts[k][0],o)}</text>`).join('')}
+
+function hover(svg,tip,pts,X,Y,W,fmt){
+  const hit=svg.querySelector('.hit'),dot=svg.querySelector('.hov');
+  hit.addEventListener('pointermove',ev=>{const mx=ev.clientX-svg.getBoundingClientRect().left;let lo=0,hi=pts.length-1;
+    while(hi-lo>1){const m=(lo+hi)>>1;X(pts[m][0])<mx?lo=m:hi=m}const q=Math.abs(X(pts[lo][0])-mx)<Math.abs(X(pts[hi][0])-mx)?pts[lo]:pts[hi];
+    tip.textContent=fmt(q);tip.style.left=Math.min(Math.max(X(q[0]),70),W-70)+'px';tip.style.top=Y(q)+'px';tip.style.opacity=1;
+    if(dot){dot.setAttribute('x1',X(q[0]));dot.setAttribute('x2',X(q[0]));dot.style.opacity=1}});
+  hit.addEventListener('pointerleave',()=>{tip.style.opacity=0;if(dot)dot.style.opacity=0});
+}
+
+function drawPair(fig,p){
+  const s=fig.querySelector('svg'),tip=fig.querySelector('.tip'),W=fig.clientWidth,H=fig.clientHeight;if(!W||p.pts.length<2)return;
+  const pts=p.pts,l=4,r=50,t=10,b=22,t0=+pd(pts[0][0]),t1=+pd(pts[pts.length-1][0]);
+  const pad=(p.st.mx-p.st.mn)*.12||.01,lo=p.st.mn-pad,hi=p.st.mx+pad;
+  const X=d=>l+(W-l-r)*((+pd(d)-t0)/((t1-t0)||1)),Yv=v=>t+(H-t-b)*(1-(v-lo)/(hi-lo));
+  const last=pts[pts.length-1];
+  s.innerHTML=`<rect x="${l}" y="${Yv(p.st.mx)}" width="${W-l-r}" height="${Math.max(1,Yv(p.st.mn)-Yv(p.st.mx))}" fill="${p.c}" opacity=".08"/>
+  <line x1="${l}" x2="${W-r}" y1="${Yv(p.st.avg)}" y2="${Yv(p.st.avg)}" stroke="var(--mute)" stroke-dasharray="4 4"/>
+  <text x="${W-r+6}" y="${Yv(p.st.mx)+4}" font-size="12" fill="var(--mute)">${p.st.mx.toFixed(p.dec)}</text>
+  <text x="${W-r+6}" y="${Yv(p.st.avg)+4}" font-size="12" fill="var(--mute)">avg</text>
+  <text x="${W-r+6}" y="${Yv(p.st.mn)+4}" font-size="12" fill="var(--mute)">${p.st.mn.toFixed(p.dec)}</text>
+  <line class="hov" y1="${t}" y2="${H-b}" stroke="var(--line)" style="opacity:0"/>
+  <path d="${pts.map((q,i)=>(i?'L':'M')+X(q[0]).toFixed(1)+','+Yv(q[1]).toFixed(1)).join('')}" fill="none" stroke="${p.c}" stroke-width="2.2" stroke-linejoin="round"/>
+  <circle cx="${X(last[0])}" cy="${Yv(last[1])}" r="5" fill="${p.c}" stroke="var(--bg)" stroke-width="2"/>
+  ${axisX(pts,X,H,W)}<rect class="hit" x="0" y="0" width="${W}" height="${H}" fill="transparent"/>`;
+  hover(s,tip,pts,X,q=>Yv(q[1]),W,q=>fmtD(q[0])+': '+q[1].toFixed(p.dec));
+}
+
+function drawHero(){
+  const box=$('hero'),s=box.querySelector('svg'),tip=box.querySelector('.tip'),W=box.clientWidth,H=box.clientHeight;if(!W||data.length<2)return;
+  const g0=data[0].g,e0=data[0].e,pts=data.map(r=>[r.d,r.g/g0*100,r.e/e0*100]);
+  const vals=pts.flatMap(q=>[q[1],q[2]]),mn=Math.min(...vals,100),mx=Math.max(...vals,100),pad=(mx-mn)*.1||1,lo=mn-pad,hi=mx+pad;
+  const l=40,r=60,t=12,b=24,t0=+pd(pts[0][0]),t1=+pd(pts[pts.length-1][0]);
+  const X=d=>l+(W-l-r)*((+pd(d)-t0)/((t1-t0)||1)),Yv=v=>t+(H-t-b)*(1-(v-lo)/(hi-lo));
+  const ticks=d3ticks(lo,hi,H<300?4:5),last=pts[pts.length-1];
+  const line=k=>pts.map((q,i)=>(i?'L':'M')+X(q[0]).toFixed(1)+','+Yv(q[k]).toFixed(1)).join('');
+  const lg=last[1]-100,le=last[2]-100;let yg=Yv(last[1]),ye=Yv(last[2]);if(Math.abs(yg-ye)<16){const m=(yg+ye)/2,sgn=yg<ye?-1:1;yg=m+sgn*8;ye=m-sgn*8}
+  s.innerHTML=ticks.map(v=>`<line x1="${l}" x2="${W-r}" y1="${Yv(v)}" y2="${Yv(v)}" stroke="var(--line)" ${v===100?'stroke-width="1.6"':''}/><text x="${l-8}" y="${Yv(v)+4}" font-size="12" fill="var(--mute)" text-anchor="end">${v}</text>`).join('')+
+  `<line class="hov" y1="${t}" y2="${H-b}" stroke="var(--mute)" stroke-dasharray="3 3" style="opacity:0"/>
+  <path d="${line(1)}" fill="none" stroke="var(--gbp)" stroke-width="2.6" stroke-linejoin="round"/>
+  <path d="${line(2)}" fill="none" stroke="var(--eur)" stroke-width="2.6" stroke-linejoin="round"/>
+  <circle cx="${X(last[0])}" cy="${Yv(last[1])}" r="5" fill="var(--gbp)" stroke="var(--bg)" stroke-width="2"/>
+  <circle cx="${X(last[0])}" cy="${Yv(last[2])}" r="5" fill="var(--eur)" stroke="var(--bg)" stroke-width="2"/>
+  <text x="${X(last[0])+10}" y="${yg+4}" font-size="13" font-weight="600" fill="var(--gbp)">${lg>=0?'+':''}${lg.toFixed(1)}%</text>
+  <text x="${X(last[0])+10}" y="${ye+4}" font-size="13" font-weight="600" fill="var(--eur)">${le>=0?'+':''}${le.toFixed(1)}%</text>
+  ${axisX(pts,X,H,W)}<rect class="hit" x="0" y="0" width="${W}" height="${H}" fill="transparent"/>`;
+  const byD=Object.fromEntries(data.map(r=>[r.d,r]));
+  hover(s,tip,pts,X,q=>Yv(Math.max(q[1],q[2])),W,q=>`${fmtD(q[0])}: £${byD[q[0]].g.toFixed(4)} · €${byD[q[0]].e.toFixed(4)}`);
+}
+
+function d3ticks(lo,hi,n){const step0=(hi-lo)/n,mag=10**Math.floor(Math.log10(step0)),e=step0/mag,step=(e>=5?10:e>=2?5:e>=1.5?2:1)*mag,out=[];
+  for(let v=Math.ceil(lo/step)*step;v<=hi+1e-9;v+=step)out.push(+v.toFixed(6));return out}
+
+// ---- Outlook: researched ratings from outlook.json (updated weekly), plus a live trend signal from rates.
+// Tier: 2 up a lot, 1 up a bit, 0 neutral, -1 down a bit, -2 down a lot.
+const FALLBACK={"asOf": "2026-12-04", "rows": [{"key": "gbp", "title": "AUD → GBP", "horizons": [{"name": "Next 3 months", "tier": -1, "confidence": "Low", "agreement": "Mixed", "why": "The Bank of England raised rates to 4% in November, and UK inflation is forecast to approach 5% by mid-2027, so more UK hikes are possible. The RBA is expected to hold on 8 December, and markets are moving toward Australian rate cuts in 2027. Iron ore near two-year lows takes away a prop for the AUD."}, {"name": "Next 6–12 months", "tier": 0, "confidence": "Low", "agreement": "Split", "why": "Forecasters disagree. CBA sees A$1 rising to about £0.54 by mid-2027. ABN AMRO and Pound Sterling Live expect the AUD to weaken in 2027 as its interest-rate advantage fades. With credible calls on both sides, the honest rating is neutral."}]}, {"key": "eur", "title": "AUD → EUR", "horizons": [{"name": "Next 3 months", "tier": -1, "confidence": "Medium", "agreement": "Mostly agree", "why": "Markets price about a 94% chance that the ECB raises rates to 2.75% on 17 December, with more hikes priced into 2027. Meanwhile, Australian rate support is fading. A$1 is also near the top of its 12-month range against the euro, so there is more room to fall than to rise."}, {"name": "Next 6–12 months", "tier": -1, "confidence": "Low", "agreement": "Mostly agree", "why": "NAB and Westpac forecasts (mid-2026) put A$1 at about €0.58–0.59, below today's level. ABN AMRO expects both the euro and the AUD to be weak in 2027, which limits how far the pair moves."}]}, {"key": "cross", "title": "GBP → EUR", "horizons": [{"name": "Next 3 months", "tier": 0, "confidence": "Low", "agreement": "Mixed", "why": "Both the Bank of England and the ECB are raising rates in response to an energy-driven inflation shock. UK inflation is running hotter, which slightly favours the pound."}, {"name": "Next 6–12 months", "tier": 0, "confidence": "Low", "agreement": "Mixed", "why": "CBA expects both the pound and the euro to fall against the US dollar in the first half of 2027 and then recover, which leaves the pound-euro rate roughly flat. UK fiscal worries are a known risk to the pound."}]}], "sources": [{"label": "Bank of England, Nov 2026", "url": "https://www.bankofengland.co.uk/monetary-policy-report/2026/november-2026"}, {"label": "CommBank on the RBA", "url": "https://www.commbank.com.au/articles/newsroom/2026/11/rba-rate-pause-split-vote-december-2026.html"}, {"label": "ECB hike pricing", "url": "https://www.marketpulse.com/markets/hawkish-ecb-minutes-reinforce-expectations-of-a-december-rate-hike/"}, {"label": "CBA GBP/AUD forecasts", "url": "https://www.poundsterlinglive.com/aud/23723-australian-dollar-forecasts-raised-at-cba-pound-to-aud-upside-limited"}, {"label": "ABN AMRO FX Outlook 2027", "url": "https://www.abnamro.com/research/en/our-research/fx-outlook-2027-a-weak-euro-in-2027"}, {"label": "NAB and Westpac AUD/EUR", "url": "https://www.travelmoneyoz.com/tools/blog/aud-to-eur-forecast"}, {"label": "AUD and iron ore", "url": "https://www.fxstreet.com/analysis/the-australian-dollar-is-losing-the-one-thing-that-was-holding-it-up-202611111906"}]};
+const COLS={gbp:'var(--gbp)',eur:'var(--eur)',cross:'var(--x)'};
+const TIERS=['Down a lot','Down a bit','Neutral','Up a bit','Up a lot'];
+const TREND=['Strong downtrend','Downtrend','Mixed','Uptrend','Strong uptrend'];
+const TCOL=['var(--bad)','color-mix(in srgb,var(--bad) 70%,var(--mute))','var(--mute)','color-mix(in srgb,var(--good) 70%,var(--mute))','var(--good)'];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let outlook=FALLBACK,trend={};
+const scale=(labels,i)=>`<div class="scale" role="img" aria-label="${esc(labels[i])}">${labels.map((t,k)=>`<span class="${k===i?'on':''}" style="--t:${TCOL[k]}">${esc(t)}</span>`).join('')}</div>`;
+function renderOutlook(){
+  $('olDate').textContent=fmtD(outlook.asOf);
+  const age=(Date.now()-pd(outlook.asOf))/864e5;
+  $('olAge').textContent=age>10?` That's ${Math.round(age)} days ago, so it may be out of date.`:'';
+  $('olList').innerHTML=(outlook.rows||[]).map(r=>{const tr=trend[r.key];
+    const trendBox=tr?`<div><div class="hzlab">Live trend from rates</div>${scale(TREND,tr.score+2)}<div class="meta">Calculated each time the page loads</div><p class="why">${esc(tr.why)}</p></div>`:`<div><div class="hzlab">Live trend from rates</div><p class="why note">Needs live rates to calculate.</p></div>`;
+    return `<article class="olrow" style="--c:${COLS[r.key]||'var(--x)'}"><h3>${esc(r.title)}</h3><div class="hz">${(r.horizons||[]).map(h=>{const t=Math.max(-2,Math.min(2,Math.round(+h.tier||0)));return `<div><div class="hzlab">${esc(h.name)}</div>${scale(TIERS,t+2)}<div class="meta">Confidence: ${esc(h.confidence)} · Forecasters: ${esc(h.agreement)}</div><p class="why">${esc(h.why)}</p></div>`}).join('')}${trendBox}</div></article>`}).join('');
+  const src=(outlook.sources||[]).filter(s=>/^https:\/\//.test(s.url||''));
+  $('olSrc').innerHTML=src.length?'Sources: '+src.map(s=>`<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.label)}</a>`).join(' · '):'';
+}
+async function loadOutlook(){
+  try{const r=await fetch('outlook.json?v='+Date.now(),{cache:'no-store'});if(r.ok){const j=await r.json();if(j&&j.rows&&j.asOf)outlook=j}}catch(e){}
+  renderOutlook();
+}
+const mean=a=>a.reduce((x,y)=>x+y,0)/a.length;
+async function loadTrend(){
+  try{
+    const s=new Date();s.setDate(s.getDate()-420);
+    const ts=await get(`/${iso(s)}..?from=AUD&to=GBP,EUR`);
+    const rows=Object.entries(ts.rates||{}).sort((a,b)=>a[0]<b[0]?-1:1).map(([d,r])=>({d,g:+r.GBP,e:+r.EUR})).filter(r=>r.g>0&&r.e>0);
+    if(rows.length<210)return;
+    for(const[k,f]of[['gbp',r=>r.g],['eur',r=>r.e],['cross',r=>r.e/r.g]]){
+      const v=rows.map(f),now=v[v.length-1],m50=mean(v.slice(-50)),m200=mean(v.slice(-200)),ch=(now/v[v.length-21]-1)*100;
+      const score=(now>m50?1:-1)+(m50>m200?1:-1);
+      const who=k==='cross'?'£1 in euros':'A$1';
+      trend[k]={score,why:`${who} is ${now>m50?'above':'below'} its 50-day average and the 50-day is ${m50>m200?'above':'below'} the 200-day average. 1-month change: ${ch>=0?'+':''}${ch.toFixed(1)}%. This shows recent momentum only, not a forecast.`};
+    }
+    renderOutlook();
+  }catch(e){}
+}
+loadOutlook();loadTrend();
+
+load();
+}
+</script>
+</body>
+</html>

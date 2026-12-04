@@ -1,0 +1,74 @@
+{
+  "asOf": "2026-12-04",
+  "rows": [
+    {
+      "key": "gbp",
+      "title": "AUD → GBP",
+      "horizons": [
+        {
+          "name": "Next 3 months",
+          "tier": -1,
+          "confidence": "Low",
+          "agreement": "Mixed",
+          "why": "The Bank of England raised rates to 4% in November, and UK inflation is forecast to approach 5% by mid-2027, so more UK hikes are possible. The RBA is expected to hold on 8 December, and markets are moving toward Australian rate cuts in 2027. Iron ore near two-year lows takes away a prop for the AUD."
+        },
+        {
+          "name": "Next 6–12 months",
+          "tier": 0,
+          "confidence": "Low",
+          "agreement": "Split",
+          "why": "Forecasters disagree. CBA sees A$1 rising to about £0.54 by mid-2027. ABN AMRO and Pound Sterling Live expect the AUD to weaken in 2027 as its interest-rate advantage fades. With credible calls on both sides, the honest rating is neutral."
+        }
+      ]
+    },
+    {
+      "key": "eur",
+      "title": "AUD → EUR",
+      "horizons": [
+        {
+          "name": "Next 3 months",
+          "tier": -1,
+          "confidence": "Medium",
+          "agreement": "Mostly agree",
+          "why": "Markets price about a 94% chance that the ECB raises rates to 2.75% on 17 December, with more hikes priced into 2027. Meanwhile, Australian rate support is fading. A$1 is also near the top of its 12-month range against the euro, so there is more room to fall than to rise."
+        },
+        {
+          "name": "Next 6–12 months",
+          "tier": -1,
+          "confidence": "Low",
+          "agreement": "Mostly agree",
+          "why": "NAB and Westpac forecasts (mid-2026) put A$1 at about €0.58–0.59, below today's level. ABN AMRO expects both the euro and the AUD to be weak in 2027, which limits how far the pair moves."
+        }
+      ]
+    },
+    {
+      "key": "cross",
+      "title": "GBP → EUR",
+      "horizons": [
+        {
+          "name": "Next 3 months",
+          "tier": 0,
+          "confidence": "Low",
+          "agreement": "Mixed",
+          "why": "Both the Bank of England and the ECB are raising rates in response to an energy-driven inflation shock. UK inflation is running hotter, which slightly favours the pound."
+        },
+        {
+          "name": "Next 6–12 months",
+          "tier": 0,
+          "confidence": "Low",
+          "agreement": "Mixed",
+          "why": "CBA expects both the pound and the euro to fall against the US dollar in the first half of 2027 and then recover, which leaves the pound-euro rate roughly flat. UK fiscal worries are a known risk to the pound."
+        }
+      ]
+    }
+  ],
+  "sources": [
+    {"label": "Bank of England, Nov 2026", "url": "https://www.bankofengland.co.uk/monetary-policy-report/2026/november-2026"},
+    {"label": "CommBank on the RBA", "url": "https://www.commbank.com.au/articles/newsroom/2026/11/rba-rate-pause-split-vote-december-2026.html"},
+    {"label": "ECB hike pricing", "url": "https://www.marketpulse.com/markets/hawkish-ecb-minutes-reinforce-expectations-of-a-december-rate-hike/"},
+    {"label": "CBA GBP/AUD forecasts", "url": "https://www.poundsterlinglive.com/aud/23723-australian-dollar-forecasts-raised-at-cba-pound-to-aud-upside-limited"},
+    {"label": "ABN AMRO FX Outlook 2027", "url": "https://www.abnamro.com/research/en/our-research/fx-outlook-2027-a-weak-euro-in-2027"},
+    {"label": "NAB and Westpac AUD/EUR", "url": "https://www.travelmoneyoz.com/tools/blog/aud-to-eur-forecast"},
+    {"label": "AUD and iron ore", "url": "https://www.fxstreet.com/analysis/the-australian-dollar-is-losing-the-one-thing-that-was-holding-it-up-202611111906"}
+  ]
+}
