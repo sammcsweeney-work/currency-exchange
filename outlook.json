@@ -1,5 +1,5 @@
 {
-  "asOf": "2026-12-14",
+  "asOf": "2026-12-21",
   "rows": [
     {
       "key": "gbp",
@@ -7,17 +7,17 @@
       "horizons": [
         {
           "name": "Next 3 months",
-          "tier": -1,
+          "tier": 0,
           "confidence": "Low",
           "agreement": "Mixed",
-          "why": "Markets put about an 86% chance on the Bank of England raising rates from 4% to 4.25% on 17 December. The RBA held at 4.85% on 8 December, and markets now expect its next move to be a cut, with the first full cut priced by around mid-2027. Iron ore below $90/t and a stronger US dollar after the Fed's 9 December hike are also weighing on the AUD, which is already near the bottom of its 12-month range against the pound at about £0.505."
+          "why": "The Bank of England surprised markets on 17 December by holding at 4% in a 5–4 vote, which took some support away from the pound, though it said a rise in February is possible. Markets price about a 64% chance of an RBA cut by May, which limits the AUD. A$1 buys about £0.506 now; Westpac forecasts £0.51 for March 2027, while MUFG's 1 December forecasts imply about £0.50."
         },
         {
           "name": "Next 6–12 months",
-          "tier": 0,
+          "tier": 1,
           "confidence": "Low",
-          "agreement": "Split",
-          "why": "Forecasters still disagree. CBA's October forecasts have GBP/AUD at 1.85 by mid-2027, which means A$1 buys about £0.54. ABN AMRO expects the AUD to weaken in 2027 as its interest-rate support fades, and sees sterling staying firm until mid-2027. With credible calls on both sides, neutral is the honest rating."
+          "agreement": "Mixed",
+          "why": "Westpac forecasts A$1 at £0.52 from June to December 2027, and MUFG's forecasts imply about £0.506 in June and £0.517 by December, against about £0.506 now. CBA says the AUD has fallen further than fundamentals justify and sees it recovering to about 69 US cents by the end of 2027. NAB disagrees, seeing only 65 US cents by then, and Westpac and CBA both expect RBA cuts from August 2027."
         }
       ]
     },
@@ -27,17 +27,17 @@
       "horizons": [
         {
           "name": "Next 3 months",
-          "tier": -1,
+          "tier": 0,
           "confidence": "Low",
           "agreement": "Mixed",
-          "why": "The ECB is widely expected to raise its deposit rate to 2.75% on 17 December, while markets expect the RBA's next move to be a cut. Euro area inflation eased to 3.7% in November, and markets see only one more ECB hike after December, which limits the euro's gains. A$1 has already slipped from about €0.611 on 4 December to about €0.605."
+          "why": "The ECB raised its deposit rate to 2.75% on 17 December and MUFG expects one last rise to 3% in March, while markets lean towards an RBA cut by mid-2027. Even so, Westpac forecasts A$1 at €0.61 for March 2027 and MUFG's forecasts imply about the same, only slightly above today's €0.605. CBA expects a modest AUD bounce to 66 US cents by the end of March."
         },
         {
           "name": "Next 6–12 months",
-          "tier": -1,
+          "tier": 0,
           "confidence": "Low",
           "agreement": "Mixed",
-          "why": "NAB and Westpac forecasts from mid-2026 put A$1 at about €0.58–0.60 through 2027, slightly below today's level of about €0.605. ABN AMRO expects both the euro and the AUD to be weak in 2027, which could limit how far the pair moves. The bank forecasts are several months old, so the evidence is thin."
+          "why": "Westpac forecasts A$1 at €0.62 in June 2027 and €0.63 in December, up from about €0.605 now. MUFG's forecasts imply a flatter path of about €0.61 in both months, because it expects the euro to recover as well. NAB sees the AUD weaker, at 65 US cents by the end of 2027, and RBA cuts expected from August would reduce its interest-rate support."
         }
       ]
     },
@@ -49,27 +49,51 @@
           "name": "Next 3 months",
           "tier": 0,
           "confidence": "Low",
-          "agreement": "Mixed",
-          "why": "Both the Bank of England and the ECB are expected to raise rates on 17 December, so neither side has a clear rate advantage. UK growth was flat in October, while euro area inflation is easing. The pound has held around €1.20 (now about €1.197)."
+          "agreement": "Split",
+          "why": "The Bank of England held at 4% on 17 December, the same day the ECB raised its deposit rate to 2.75%. After those decisions MUFG said the pound could slip towards about €1.18, while Rabobank's three-month forecast is about €1.22. £1 buys about €1.197 now, so the published views sit on both sides of today's rate."
         },
         {
           "name": "Next 6–12 months",
-          "tier": 0,
+          "tier": -1,
           "confidence": "Low",
           "agreement": "Mixed",
-          "why": "ABN AMRO expects the pound to stay firm against the euro until mid-2027, helped by UK growth and French political uncertainty, then give back some gains as energy prices fall and UK rate expectations ease. That points to a roughly flat rate over the year."
+          "why": "ING sees £1 at about €1.1765 by the end of 2027 because it expects no UK rate rises next year, and MUFG's forecast works out at about the same level. That is roughly 1.7% below today's €1.197. Westpac's forecasts imply little change, and Investec sees a rise to about €1.23 in the first half of 2027 before the euro recovers."
         }
       ]
     }
   ],
   "sources": [
-    {"label": "NAB on the RBA hold, 8 Dec", "url": "https://www.nab.com.au/news/interest-rates/rba-leaves-the-cash-rate-unchanged-as-expected"},
-    {"label": "BoE 17 Dec preview (Admiral Markets)", "url": "https://admiralmarkets.com/education/articles/fundamental-analysys/bank-of-england-decision-17-december-2026-preview"},
-    {"label": "Euro zone inflation and ECB (RTÉ/Reuters)", "url": "https://www.rte.ie/news/business/2026/1201/1601278-euro-zone-flash-inflation-november-reading/"},
-    {"label": "Westpac IQ: AUD losing its anchors", "url": "https://www.westpaciq.com.au/markets/2026/11/australian_dollar_update_20261123"},
-    {"label": "CBA GBP/AUD forecasts", "url": "https://www.poundsterlinglive.com/aud/23723-australian-dollar-forecasts-raised-at-cba-pound-to-aud-upside-limited"},
-    {"label": "ABN AMRO FX Outlook 2027", "url": "https://www.abnamro.com/research/en/our-research/fx-outlook-2027-a-weak-euro-in-2027"},
-    {"label": "NAB and Westpac AUD/EUR", "url": "https://www.travelmoneyoz.com/tools/blog/aud-to-eur-forecast"},
-    {"label": "Week in currencies, 13 Dec", "url": "https://sharetrader.com.au/news/2026-12-13-fed-signals-more-2027-rate-rises-as-rba-pauses-the-week-in-currencies"}
+    {
+      "label": "Bank of England decision, 17 Dec",
+      "url": "https://www.bankofengland.co.uk/monetary-policy-summary-and-minutes/2026/december-2026"
+    },
+    {
+      "label": "MUFG review of the ECB decision, 17 Dec",
+      "url": "https://www.mufgresearch.com/fx/fx-focus-ecb-review-higher-inflation-projections-keep-march-in-play-17-december-2026"
+    },
+    {
+      "label": "MUFG FX forecasts, December",
+      "url": "https://www.mufgresearch.com/fx/monthly-foreign-exchange-outlook-december-2026/"
+    },
+    {
+      "label": "Westpac Market Outlook, December (PDF)",
+      "url": "https://library.westpaciq.com.au/content/dam/public/westpaciq/secure/economics/documents/aus/2026/12/WestpacMarketOutlookDecember2026-January2027.pdf"
+    },
+    {
+      "label": "CBA AUD forecast, 18 Dec",
+      "url": "https://www.commbank.com.au/articles/newsroom/2026/12/australian-dollar-forecast-2027.html"
+    },
+    {
+      "label": "NAB AUD forecast (East & Partners)",
+      "url": "https://eastandpartners.com/news/inflation-pressures-strengthening-usd-impact-aussie-dollar-forecast/"
+    },
+    {
+      "label": "Australian jobs and RBA pricing (Reuters)",
+      "url": "https://za.investing.com/news/economy-news/australia-unemployment-dips-in-november-market-still-seeks-rate-cuts-4632743"
+    },
+    {
+      "label": "GBP/EUR rate and forecasts (Pound Sterling Live)",
+      "url": "https://www.poundsterlinglive.com/data/currencies/gbp-pairs/GBPEUR-exchange-rate"
+    }
   ]
 }
